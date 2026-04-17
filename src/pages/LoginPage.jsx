@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -132,61 +132,6 @@ function InputField({
   );
 }
 
-// ── Google Button ─────────────────────────────────────────
-function GoogleButton({ onClick, loading, label }) {
-  return (
-    <motion.button
-      type="button"
-      onClick={onClick}
-      whileTap={{ scale: 0.98 }}
-      disabled={loading}
-      className="btn-secondary flex w-full items-center justify-center gap-3 rounded-xl py-3 text-sm font-semibold disabled:opacity-50"
-    >
-      {loading ? (
-        <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          />
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-          />
-        </svg>
-      ) : (
-        <svg
-          className="h-4.5 w-4.5"
-          viewBox="0 0 24 24"
-          style={{ width: "1.125rem", height: "1.125rem" }}
-        >
-          <path
-            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-            fill="#4285F4"
-          />
-          <path
-            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-            fill="#34A853"
-          />
-          <path
-            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-            fill="#FBBC05"
-          />
-          <path
-            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-            fill="#EA4335"
-          />
-        </svg>
-      )}
-      {label}
-    </motion.button>
-  );
-}
-
 // ── Divider ───────────────────────────────────────────────
 function Divider() {
   return (
@@ -250,6 +195,8 @@ export default function LoginPage() {
   const [mode, setMode] = useState(MODE.LOGIN);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const googleBtnRef = useRef(null);
+  const hasInitializedGoogle = useRef(false);
 
   // Form state
   const [form, setForm] = useState({
@@ -313,60 +260,77 @@ export default function LoginPage() {
   };
 
   // ── Google OAuth ──────────────────────────────────────
-  const handleGoogle = useCallback(() => {
-    setGoogleLoading(true);
+  useEffect(() => {
+    const initGoogle = () => {
+      if (!window.google?.accounts?.id || hasInitializedGoogle.current) return;
 
+      console.log("Initializing Google GIS with Client ID:", import.meta.env.VITE_GOOGLE_CLIENT_ID);
+
+      try {
+        window.google.accounts.id.initialize({
+          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+          callback: async (response) => {
+            console.log("Google response received:", response ? "Credential present" : "No credential");
+            try {
+              setGoogleLoading(true);
+              if (!response.credential)
+                throw new Error("No credential received from Google");
+              await loginWithGoogle(response.credential);
+              console.log("Login with Google successful, navigating to dashboard...");
+              navigate("/dashboard");
+            } catch (err) {
+              console.error("Google login API error:", err);
+              showToast(err.message || "Google login failed", "error");
+            } finally {
+              setGoogleLoading(false);
+            }
+          },
+          auto_select: false,
+        });
+
+        if (googleBtnRef.current) {
+          console.log("Rendering Google button into container...");
+          window.google.accounts.id.renderButton(googleBtnRef.current, {
+            theme: "filled_blue",
+            size: "large",
+            width: 320, // Explicit width for consistency
+            text: mode === MODE.LOGIN ? "signin_with" : "signup_with",
+            shape: "pill",
+          });
+        }
+        hasInitializedGoogle.current = true;
+      } catch (err) {
+        console.error("Google Init Error:", err);
+      }
+    };
+
+    // Try immediately
+    initGoogle();
+
+    // Or wait for script to load if it hasn't yet
+    const timer = setInterval(() => {
+      if (window.google?.accounts?.id && !hasInitializedGoogle.current) {
+        initGoogle();
+        clearInterval(timer);
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [loginWithGoogle, navigate, showToast, mode]);
+
+  const handleGoogle = useCallback(() => {
     if (!window.google?.accounts?.id) {
       showToast(
         "Google Sign-In is still loading. Please try again in a moment.",
         "info",
       );
-      setGoogleLoading(false);
       return;
     }
-
-    window.google.accounts.id.initialize({
-      client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-      callback: async (response) => {
-        try {
-          if (!response.credential)
-            throw new Error("No credential received from Google");
-          await loginWithGoogle(response.credential);
-          navigate("/dashboard");
-        } catch (err) {
-          showToast(err.message || "Google login failed", "error");
-        } finally {
-          setGoogleLoading(false);
-        }
-      },
-      auto_select: false,
-    });
-
+    console.log("Prompting Google One-Tap...");
     window.google.accounts.id.prompt((notification) => {
-      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-        // One-Tap not available or skipped — use standard popup as fallback
-        try {
-          window.google.accounts.id.renderButton(
-            document.getElementById("google-button-hidden"),
-            { theme: "outline", size: "large" },
-          );
-          // Trigger click on the hidden button if possible, but usually renderButton is enough
-          // For a better UX, we just show an error or try a different approach.
-          // Since we want to fix the current one, let's just use the popup if prompt fails.
-
-          // Actually, GIS 'prompt' is for One-Tap. If it fails, we should provide a clear way to login.
-          // The current GoogleButton is custom. We should use google.accounts.id.renderButton for the most reliable experience.
-
-          // For now, let's just try to fix the current flow.
-          showToast("Please use the Google button to sign in.", "info");
-        } catch (err) {
-          console.error("Google Prompt Error:", err);
-        } finally {
-          setGoogleLoading(false);
-        }
-      }
+      console.log("Google One-Tap Notification:", notification.getMomentType());
     });
-  }, [loginWithGoogle, navigate, showToast]);
+  }, [showToast]);
 
   // ── Forgot Password ───────────────────────────────────
   const handleForgot = async (e) => {
@@ -576,12 +540,17 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              {/* Google Button */}
-              <GoogleButton
-                onClick={handleGoogle}
-                loading={googleLoading}
-                label={isLogin ? "Continue with Google" : "Sign up with Google"}
-              />
+              {/* Google Button Container */}
+              <div className="flex w-full flex-col items-center gap-3">
+                <div ref={googleBtnRef} className="w-full flex justify-center min-h-[44px]"></div>
+                
+                {/* Fallback custom button if GIS button doesn't load or for One-Tap trigger */}
+                {googleLoading && (
+                  <div className="text-xs text-slate-500 animate-pulse">
+                    Connecting to Google...
+                  </div>
+                )}
+              </div>
 
               <div className="my-5">
                 <Divider />

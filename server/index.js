@@ -28,7 +28,7 @@ import resumeRoutes from "./routes/resume.js";
 import interviewRoutes, { processAnswer } from "./routes/interview.js";
 import codeRoutes from "./routes/code.js";
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 5000;
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 
 // ── Express App ──────────────────────────────────────────
