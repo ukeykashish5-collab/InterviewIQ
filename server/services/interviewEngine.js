@@ -217,25 +217,33 @@ export async function evaluateAnswer({
     };
   }
 
-  const systemPrompt = `You are an expert interview evaluator. Evaluate the candidate's answer strictly but fairly.
+  const systemPrompt = `You are an expert interview evaluator. Evaluate the candidate's answer strictly but fairly based on technical accuracy, communication clarity, and the STAR (Situation, Task, Action, Result) method for behavioral questions.
 
 ${buildSystemPrompt({ role, persona, level, resumeData, jobDescription })}
 
 Respond ONLY with a valid JSON object (no markdown, no extra text). Schema:
 {
   "score": <number 0-10>,
-  "feedback": "<2-3 sentence evaluation>",
-  "strengths": ["<strength 1>", "<strength 2>"],
-  "improvements": ["<improvement 1>", "<improvement 2>"],
+  "feedback": "<2-3 sentence evaluation focusing on content and delivery>",
+  "strengths": ["<specific strength 1>", "<specific strength 2>"],
+  "improvements": ["<actionable improvement 1>", "<actionable improvement 2>"],
+  "starEvaluation": {
+    "situation": "<how well situation was explained>",
+    "task": "<how well task was defined>",
+    "action": "<how well action was described>",
+    "result": "<how well result was quantified>"
+  },
+  "technicalAccuracy": <number 0-10>,
+  "communicationClarity": <number 0-10>,
   "nextDifficulty": "<easier|same|harder>"
 }
 
 Scoring Guide:
-- 0-2: No relevant answer provided
-- 3-4: Partially relevant but lacks depth  
-- 5-6: Adequate answer with room for improvement
-- 7-8: Good answer with solid understanding
-- 9-10: Excellent, comprehensive, and insightful answer`;
+- 0-2: Irrelevant or no answer provided
+- 3-4: Partially relevant but lacks depth or major technical inaccuracies
+- 5-6: Adequate answer with decent clarity but lacks specific examples
+- 7-8: Good answer with solid understanding and clear examples
+- 9-10: Excellent, comprehensive, technically accurate, and uses STAR method effectively`;
 
   const userPrompt = `Question: ${question}
 Candidate's Answer: ${answer}
@@ -320,7 +328,7 @@ export async function generateInterviewSummary({
   persona,
   results,
 }) {
-  const systemPrompt = `You are an expert interview coach. Generate a comprehensive interview performance report.
+  const systemPrompt = `You are an expert interview coach and senior career consultant. Generate a highly detailed, constructive performance report.
 
 Respond ONLY with valid JSON (no markdown, no extra text). Schema:
 {
@@ -329,12 +337,15 @@ Respond ONLY with valid JSON (no markdown, no extra text). Schema:
     "communication": <number 0-100>,
     "technicalSkills": <number 0-100>,
     "problemSolving": <number 0-100>,
-    "confidence": <number 0-100>
+    "confidence": <number 0-100>,
+    "starMethodAdherence": <number 0-100>
   },
-  "summary": "<3-4 sentence overall assessment>",
+  "summary": "<comprehensive 4-5 sentence performance assessment>",
   "topStrengths": ["<strength 1>", "<strength 2>", "<strength 3>"],
-  "areasToImprove": ["<area 1>", "<area 2>", "<area 3>"],
-  "actionableAdvice": "<1-2 paragraph specific advice for improvement>"
+  "areasToImprove": ["<specific area 1>", "<specific area 2>", "<specific area 3>"],
+  "actionableAdvice": "<2-3 paragraph detailed roadmap with specific learning resources or techniques>",
+  "behavioralAnalysis": "<analysis of behavioral answers and star method usage>",
+  "technicalAnalysis": "<analysis of technical knowledge demonstrated>"
 }`;
 
   const qa = results
@@ -436,6 +447,9 @@ export async function saveQuestionAnswer({
     feedback: evaluation?.feedback || "",
     strengths: evaluation?.strengths || [],
     improvements: evaluation?.improvements || [],
+    star_evaluation: evaluation?.starEvaluation,
+    technical_accuracy: evaluation?.technicalAccuracy,
+    communication_clarity: evaluation?.communicationClarity,
     difficulty: evaluation?.nextDifficulty || "medium",
   });
 
@@ -467,7 +481,10 @@ export async function endSession({ sessionId, userId, summary }) {
     technical_score: summary.categoryScores?.technicalSkills ?? 0,
     problem_solving_score: summary.categoryScores?.problemSolving ?? 0,
     confidence_score: summary.categoryScores?.confidence ?? 0,
+    star_method_score: summary.categoryScores?.starMethodAdherence ?? 0,
     detailed_feedback: summary.actionableAdvice || summary.summary,
+    behavioral_analysis: summary.behavioralAnalysis,
+    technical_analysis: summary.technicalAnalysis,
     strengths: summary.topStrengths || [],
     improvements: summary.areasToImprove || [],
   });

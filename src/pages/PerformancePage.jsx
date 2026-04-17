@@ -99,6 +99,7 @@ export default function PerformancePage() {
       fullMark: 100,
     },
     { subject: "Confidence", A: catScores.confidence || 0, fullMark: 100 },
+    { subject: "STAR Method", A: catScores.starMethodAdherence || 0, fullMark: 100 },
   ];
 
   return (
@@ -208,7 +209,7 @@ export default function PerformancePage() {
               ) : sessionResult ? (
                 <>
                   {/* Stats Overview */}
-                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
                     <StatRing
                       value={
                         catScores.technicalSkills || catScores.technical || 0
@@ -230,6 +231,11 @@ export default function PerformancePage() {
                       value={catScores.confidence || 0}
                       label="Confidence"
                       color="amber"
+                    />
+                    <StatRing
+                      value={catScores.starMethodAdherence || 0}
+                      label="STAR Method"
+                      color="rose"
                     />
                   </div>
 
@@ -299,20 +305,37 @@ export default function PerformancePage() {
                   </div>
 
                   {/* Detailed AI Recommendation */}
-                  <Card
-                    hover={false}
-                    className="p-6 border-brand-500/20 bg-brand-500/[0.02]"
-                  >
-                    <h3 className="font-display text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                      <Lightbulb className="h-5 w-5 text-brand-400" />
-                      AI Performance Review
-                    </h3>
-                    <p className="text-sm text-slate-300 leading-relaxed bg-white/[0.03] p-4 rounded-2xl border border-white/5 whitespace-pre-wrap">
-                      {feedback?.detailedFeedback ||
-                        sessionResult.session?.feedbackSummary ||
-                        "Detailed analysis is being generated..."}
-                    </p>
-                  </Card>
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <Card
+                      hover={false}
+                      className="p-6 border-brand-500/20 bg-brand-500/[0.02]"
+                    >
+                      <h3 className="font-display text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <Lightbulb className="h-5 w-5 text-brand-400" />
+                        AI Performance Review
+                      </h3>
+                      <p className="text-sm text-slate-300 leading-relaxed bg-white/[0.03] p-4 rounded-2xl border border-white/5 whitespace-pre-wrap">
+                        {feedback?.detailedFeedback ||
+                          sessionResult.session?.feedbackSummary ||
+                          "Detailed analysis is being generated..."}
+                      </p>
+                    </Card>
+
+                    <div className="space-y-6">
+                      {feedback?.behavioralAnalysis && (
+                        <Card hover={false} className="p-5 border-white/5 bg-white/[0.01]">
+                          <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Behavioral Analysis</h4>
+                          <p className="text-xs text-slate-400 leading-relaxed">{feedback.behavioralAnalysis}</p>
+                        </Card>
+                      )}
+                      {feedback?.technicalAnalysis && (
+                        <Card hover={false} className="p-5 border-white/5 bg-white/[0.01]">
+                          <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Technical Analysis</h4>
+                          <p className="text-xs text-slate-400 leading-relaxed">{feedback.technicalAnalysis}</p>
+                        </Card>
+                      )}
+                    </div>
+                  </div>
 
                   {/* Question Breakdown */}
                   <div className="space-y-4">
@@ -367,6 +390,30 @@ export default function PerformancePage() {
                               </p>
                             </div>
                           </div>
+
+                          {q.starEvaluation && (
+                            <div className="rounded-xl bg-brand-500/5 p-4 border border-brand-500/10">
+                              <h5 className="text-[10px] font-bold text-brand-400 uppercase tracking-widest mb-3">STAR Method Analysis</h5>
+                              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                <div className="space-y-1">
+                                  <div className="text-[9px] font-bold text-slate-500 uppercase">Situation</div>
+                                  <p className="text-[11px] text-slate-300 leading-tight">{q.starEvaluation.situation}</p>
+                                </div>
+                                <div className="space-y-1">
+                                  <div className="text-[9px] font-bold text-slate-500 uppercase">Task</div>
+                                  <p className="text-[11px] text-slate-300 leading-tight">{q.starEvaluation.task}</p>
+                                </div>
+                                <div className="space-y-1">
+                                  <div className="text-[9px] font-bold text-slate-500 uppercase">Action</div>
+                                  <p className="text-[11px] text-slate-300 leading-tight">{q.starEvaluation.action}</p>
+                                </div>
+                                <div className="space-y-1">
+                                  <div className="text-[9px] font-bold text-slate-500 uppercase">Result</div>
+                                  <p className="text-[11px] text-slate-300 leading-tight">{q.starEvaluation.result}</p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>

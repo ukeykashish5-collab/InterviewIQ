@@ -376,6 +376,9 @@ router.get(
         feedback: q.feedback,
         strengths: q.strengths || [],
         improvements: q.improvements || [],
+        starEvaluation: q.star_evaluation,
+        technicalAccuracy: q.technical_accuracy,
+        communicationClarity: q.communication_clarity,
       })),
       feedback: feedback
         ? {
@@ -384,7 +387,10 @@ router.get(
             technical: feedback.technical_score,
             problemSolving: feedback.problem_solving_score,
             confidence: feedback.confidence_score,
+            starMethod: feedback.star_method_score,
             detailedFeedback: feedback.detailed_feedback,
+            behavioralAnalysis: feedback.behavioral_analysis,
+            technicalAnalysis: feedback.technical_analysis,
             strengths: feedback.strengths || [],
             improvements: feedback.improvements || [],
           }

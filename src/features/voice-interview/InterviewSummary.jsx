@@ -87,37 +87,70 @@ export default function InterviewSummary({ results, overallSummary, role, onRest
                           </p>
 
                           <div className="grid sm:grid-cols-2 gap-4 border-t border-white/5 pt-4">
-                            {result.evaluation.strengths?.length > 0 && (
-                              <div>
-                                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-400">
-                                  <TrendingUp className="h-3.5 w-3.5" /> Strengths
-                                </p>
-                                <ul className="space-y-1.5">
-                                  {result.evaluation.strengths.map((s, i) => (
-                                    <li key={i} className="text-sm text-slate-400 flex items-start gap-1.5">
-                                      <span className="mt-1 h-1 w-1 rounded-full bg-emerald-400 flex-shrink-0" />
-                                      {s}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
+                            <div className="space-y-3">
+                              {result.evaluation.strengths?.length > 0 && (
+                                <div>
+                                  <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-400">
+                                    <TrendingUp className="h-3.5 w-3.5" /> Strengths
+                                  </p>
+                                  <ul className="space-y-1.5">
+                                    {result.evaluation.strengths.map((s, i) => (
+                                      <li key={i} className="text-sm text-slate-400 flex items-start gap-1.5">
+                                        <span className="mt-1 h-1 w-1 rounded-full bg-emerald-400 flex-shrink-0" />
+                                        {s}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+
+                              {result.evaluation.starEvaluation && (
+                                <div className="rounded-xl bg-brand-500/5 p-3 border border-brand-500/10">
+                                  <p className="mb-2 text-[10px] font-bold text-brand-400 uppercase tracking-widest">STAR Method Analysis</p>
+                                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                                    <div className="text-slate-500">Situation: <span className="text-slate-300">{result.evaluation.starEvaluation.situation}</span></div>
+                                    <div className="text-slate-500">Task: <span className="text-slate-300">{result.evaluation.starEvaluation.task}</span></div>
+                                    <div className="text-slate-500">Action: <span className="text-slate-300">{result.evaluation.starEvaluation.action}</span></div>
+                                    <div className="text-slate-500">Result: <span className="text-slate-300">{result.evaluation.starEvaluation.result}</span></div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                             
-                            {result.evaluation.improvements?.length > 0 && (
-                              <div>
-                                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-rose-400">
-                                  <TrendingDown className="h-3.5 w-3.5" /> Improvements
-                                </p>
-                                <ul className="space-y-1.5">
-                                  {result.evaluation.improvements.map((s, i) => (
-                                    <li key={i} className="text-sm text-slate-400 flex items-start gap-1.5">
-                                      <span className="mt-1 h-1 w-1 rounded-full bg-rose-400 flex-shrink-0" />
-                                      {s}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
+                            <div className="space-y-3">
+                              {result.evaluation.improvements?.length > 0 && (
+                                <div>
+                                  <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-rose-400">
+                                    <TrendingDown className="h-3.5 w-3.5" /> Improvements
+                                  </p>
+                                  <ul className="space-y-1.5">
+                                    {result.evaluation.improvements.map((s, i) => (
+                                      <li key={i} className="text-sm text-slate-400 flex items-start gap-1.5">
+                                        <span className="mt-1 h-1 w-1 rounded-full bg-rose-400 flex-shrink-0" />
+                                        {s}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+
+                              {(result.evaluation.technicalAccuracy !== undefined || result.evaluation.communicationClarity !== undefined) && (
+                                <div className="flex gap-4 pt-2">
+                                  {result.evaluation.technicalAccuracy !== undefined && (
+                                    <div className="flex-1 text-center p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                                      <div className="text-[10px] font-bold text-slate-500 uppercase">Technical</div>
+                                      <div className="text-sm font-bold text-emerald-400">{result.evaluation.technicalAccuracy}/10</div>
+                                    </div>
+                                  )}
+                                  {result.evaluation.communicationClarity !== undefined && (
+                                    <div className="flex-1 text-center p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                                      <div className="text-[10px] font-bold text-slate-500 uppercase">Clarity</div>
+                                      <div className="text-sm font-bold text-brand-400">{result.evaluation.communicationClarity}/10</div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </div>
                       )}
